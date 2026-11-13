@@ -1,0 +1,29 @@
+Module,High Level Module,Role,Deliverable ID,Lower Level Deliverable,Sprint
+1,1. User Account & Authentication,Buyer,1.1,Buyer Registration & Secure Login,1
+1,1. User Account & Authentication,User,1.2,User Profile & Delivery Address Management,1
+2,2. Product Catalog & Discovery,Guest / Buyer,2.1,Hot Wheels Catalog Browsing & Pagination,1
+2,2. Product Catalog & Discovery,Guest / Buyer,2.2,Multi-Faceted Search & Category Filtering,1
+2,2. Product Catalog & Discovery,Guest / Buyer,2.3,Hot Wheels Product Details & Image Gallery,1
+3,3. Admin Catalog & Stock Management,Dealership Admin,3.1,Category & Series Taxonomy Setup,1
+3,3. Admin Catalog & Stock Management,Dealership Admin,3.2,Product CRUD & Multi-Image Upload,1
+3,3. Admin Catalog & Stock Management,Dealership Admin,3.3,Inventory Stock Adjustment & Status Flags,1
+4,4. Shopping Cart & Inventory Guard,Buyer,4.1,Persistent Cart Management,2
+4,4. Shopping Cart & Inventory Guard,System / Buyer,4.2,Inventory Stock Validation Guard,2
+5,5. Checkout & COD Ordering,Buyer,5.1,Delivery Information & COD Checkout Form,2
+5,5. Checkout & COD Ordering,Buyer / System,5.2,Order Placement & Inventory Deduction,2
+6,6. Admin Order Fulfillment,Dealership Admin,6.1,Admin Order Dashboard & Filter by Status,2
+6,6. Admin Order Fulfillment,Dealership Admin,6.2,Order Status Transition & Invoice Slip,2
+7,7. Buyer Order Tracking & History,Buyer,7.1,Order History & Status Timeline,2
+8,8. Wishlist Management,Buyer,8.1,Wishlist Add/Remove & Dedicated View,3
+8,8. Wishlist Management,Buyer,8.2,Quick Move-to-Cart from Wishlist,3
+9,9. Back-in-Stock Alerts & Notifications,Buyer,9.1,Restock Alert Subscription Toggle,3
+9,9. Back-in-Stock Alerts & Notifications,System,9.2,Automated Restock Notification Dispatch,3
+9,9. Back-in-Stock Alerts & Notifications,Buyer,9.3,In-App Notification Center & Read State,3
+10,10. Personal Collection Showcase,Collector,10.1,Showcase Creation & Item Curation,3
+10,10. Personal Collection Showcase,Collector,10.2,Public / Private Showcase Privacy Controls,3
+11,11. Community Discovery Feed,Guest / Collector,11.1,Collector Showcase Discovery Feed,4
+11,11. Community Discovery Feed,Guest / Collector,11.2,Collector Public Showcase Profile View,4
+12,12. Reviews & Product Ratings,Buyer,12.1,Verified Buyer Star Rating & Review Submission,4
+12,12. Reviews & Product Ratings,Guest / Buyer,12.2,Public Product Reviews & Aggregate Rating Display,4
+13,13. Store Administration & Moderation,Dealership Admin,13.1,Review Moderation & Flagging System,4
+13,13. Store Administration & Moderation,Dealership Admin,13.2,Store Metrics & Inventory Health Overview,4
