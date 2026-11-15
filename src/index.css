@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  body {
+    @apply bg-hw-gray text-hw-dark min-h-screen;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-hw-red text-white font-semibold px-4 py-2 rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply bg-hw-yellow text-hw-dark font-semibold px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors;
+  }
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-200 p-4;
+  }
+}
