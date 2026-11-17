@@ -120,9 +120,9 @@ export default function CheckoutPage() {
     setSubmitting(true)
 
     try {
-      // 1 + 2. Re-check live stock and deduct it. The update is guarded by the
-      // stock value we just read (optimistic lock), so two buyers cannot both
-      // take the last unit. Anything already deducted is restored on failure.
+      // 1 + 2. Re-check live stock and deduct it. Deductions are handled via the
+      // reserve_stock RPC (SECURITY DEFINER) to safely update stock under RLS.
+      // Anything already deducted is restored on failure.
       const deducted: { product_id: string; qty: number }[] = []
       let placedOrder: {
         order_id: string
@@ -133,17 +133,10 @@ export default function CheckoutPage() {
 
       const restoreStock = async () => {
         for (const d of deducted) {
-          const { data: cur } = await supabase
-            .from('products')
-            .select('stock_quantity')
-            .eq('product_id', d.product_id)
-            .single()
-          if (cur) {
-            await supabase
-              .from('products')
-              .update({ stock_quantity: cur.stock_quantity + d.qty })
-              .eq('product_id', d.product_id)
-          }
+          await supabase.rpc('restore_stock', {
+            p_product_id: d.product_id,
+            p_qty: d.qty,
+          })
         }
       }
 
@@ -164,16 +157,13 @@ export default function CheckoutPage() {
             )
           }
 
-          const { data: updated, error: deductErr } = await supabase
-            .from('products')
-            .update({ stock_quantity: prodData.stock_quantity - item.quantity })
-            .eq('product_id', item.product_id)
-            .eq('stock_quantity', prodData.stock_quantity)
-            .select('product_id')
+          const { data: ok, error: deductErr } = await supabase.rpc('reserve_stock', {
+            p_product_id: item.product_id,
+            p_qty: item.quantity,
+          })
 
           if (deductErr) throw deductErr
-          if (!updated || updated.length === 0) {
-            // 0 rows = someone else bought it first, or RLS blocked the update
+          if (!ok) {
             throw new Error(
               `Could not reserve stock for ${prodData.product_name}. Please review your cart and try again.`,
             )
