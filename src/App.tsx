@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
-import { isActive } from './config/sprints'
+import { isActive, sprintOf } from './config/sprints'
 import { AuthProvider } from './features/auth/AuthContext'
 import ProtectedRoute from './features/auth/ProtectedRoute'
 
@@ -46,8 +46,7 @@ function SprintRoute({
   element: React.ReactElement
 }) {
   if (!isActive(id)) {
-    const sprint = Number(id.split('.')[0]) // rough; sprints.ts is authoritative
-    return <ComingSoonPage sprint={sprint} />
+    return <ComingSoonPage sprint={sprintOf(id)} />
   }
   return element
 }
