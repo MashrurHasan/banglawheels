@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { isActive } from '../../config/sprints'
+import { useAuth } from '../auth/AuthContext'
+import { useWishlist } from '../wishlist/useWishlist'
+import { useRestockAlert } from '../notifications/useRestockAlert'
 
 interface ProductDetail {
   product_id: string
@@ -24,6 +28,10 @@ export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1)
   const [addingToCart, setAddingToCart] = useState(false)
   const [cartSuccess, setCartSuccess] = useState(false)
+
+  const { user } = useAuth()
+  const { isWishlisted, toggle: toggleWishlist, loading: wishlistLoading } = useWishlist(product?.product_id ?? '')
+  const { isSubscribed: isAlertOn, toggle: toggleAlert, loading: alertLoading } = useRestockAlert(product?.product_id ?? '')
 
   useEffect(() => {
     async function loadProduct() {
@@ -297,12 +305,12 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            <div className="flex gap-3">
+            <div className="flex gap-3 flex-wrap">
               <button
                 type="button"
                 onClick={handleAddToCart}
                 disabled={!inStock || addingToCart}
-                className="btn-primary flex-1 py-3 text-center text-sm font-semibold flex items-center justify-center gap-2"
+                className="btn-primary flex-1 py-3 text-center text-sm font-semibold flex items-center justify-center gap-2 min-w-[140px]"
               >
                 {addingToCart ? (
                   'Adding...'
@@ -321,6 +329,50 @@ export default function ProductDetailPage() {
               >
                 Go to Cart
               </Link>
+
+              {/* 8.1 Wishlist Toggle (Sprint 3) */}
+              {isActive('8.1') && (
+                <button
+                  type="button"
+                  disabled={wishlistLoading}
+                  onClick={() => {
+                    if (!user) {
+                      navigate('/login', { state: { from: { pathname: `/products/${product.product_id}` } } })
+                    } else {
+                      toggleWishlist()
+                    }
+                  }}
+                  className={`btn-secondary px-4 py-3 text-sm font-semibold flex items-center gap-1.5 transition-colors ${
+                    isWishlisted ? 'text-hw-red border-hw-red bg-red-50/50' : 'text-gray-700'
+                  }`}
+                  title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                >
+                  <span>{isWishlisted ? '❤️' : '🤍'}</span>
+                  <span>{isWishlisted ? 'Wishlisted' : 'Wishlist'}</span>
+                </button>
+              )}
+
+              {/* 9.1 Restock Alert Toggle for Out-of-Stock Products (Sprint 3) */}
+              {isActive('9.1') && !inStock && (
+                <button
+                  type="button"
+                  disabled={alertLoading}
+                  onClick={() => {
+                    if (!user) {
+                      navigate('/login', { state: { from: { pathname: `/products/${product.product_id}` } } })
+                    } else {
+                      toggleAlert()
+                    }
+                  }}
+                  className={`btn-secondary px-4 py-3 text-sm font-semibold flex items-center gap-1.5 transition-colors ${
+                    isAlertOn ? 'text-amber-800 border-amber-300 bg-amber-50' : 'text-gray-700'
+                  }`}
+                  title={isAlertOn ? 'Cancel restock notification' : 'Notify me when back in stock'}
+                >
+                  <span>{isAlertOn ? '🔔' : '🔕'}</span>
+                  <span>{isAlertOn ? 'Alert On' : 'Notify Me'}</span>
+                </button>
+              )}
             </div>
 
             {cartSuccess && (
