@@ -5,6 +5,7 @@ import { isActive } from '../../config/sprints'
 import { useAuth } from '../auth/AuthContext'
 import { useWishlist } from '../wishlist/useWishlist'
 import { useRestockAlert } from '../notifications/useRestockAlert'
+import { ProductReviewsBlock } from '../reviews/ReviewsPage'
 
 interface ProductDetail {
   product_id: string
@@ -15,6 +16,11 @@ interface ProductDetail {
   stock_quantity: number
   categories: { category_name: string } | null
   product_images: { image_id: string; image_url: string; sort_order: number }[]
+}
+
+interface RatingSummary {
+  avg_rating: number | null
+  review_count: number
 }
 
 export default function ProductDetailPage() {
@@ -28,6 +34,7 @@ export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1)
   const [addingToCart, setAddingToCart] = useState(false)
   const [cartSuccess, setCartSuccess] = useState(false)
+  const [ratingSummary, setRatingSummary] = useState<RatingSummary>({ avg_rating: null, review_count: 0 })
 
   const { user } = useAuth()
   const { isWishlisted, toggle: toggleWishlist, loading: wishlistLoading } = useWishlist(product?.product_id ?? '')
@@ -72,6 +79,24 @@ export default function ProductDetailPage() {
     }
 
     loadProduct()
+  }, [id])
+
+  // Load rating summary for Sprint 4 (12.2)
+  useEffect(() => {
+    if (!id || !isActive('12.2')) return
+    supabase
+      .from('product_rating_summary')
+      .select('avg_rating, review_count')
+      .eq('product_id', id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) {
+          setRatingSummary({
+            avg_rating: data.avg_rating ?? null,
+            review_count: data.review_count ?? 0,
+          })
+        }
+      })
   }, [id])
 
   async function handleAddToCart() {
@@ -233,19 +258,41 @@ export default function ProductDetailPage() {
             {product.product_name}
           </h1>
 
-          {/* Rating preview (reviews deliverable 12.2 is Sprint 4) */}
+          {/* Rating preview – shows real data when Sprint 4 (12.2) is active */}
           <div className="flex items-center gap-2 mb-4">
-            <div className="flex text-yellow-400 text-sm">
-              {'★'.repeat(5)}
-            </div>
-            <span className="text-xs text-gray-500">5.0 (Ratings launch in Sprint 4)</span>
-            <span className="text-gray-300">·</span>
-            <Link
-              to={`/products/${product.product_id}/reviews`}
-              className="text-xs text-hw-red hover:underline font-medium"
-            >
-              Customer Reviews
-            </Link>
+            {isActive('12.2') ? (
+              <>
+                <div className="flex text-yellow-400 text-sm">
+                  {[1,2,3,4,5].map((s) => (
+                    <span key={s} className={s <= Math.round(ratingSummary.avg_rating ?? 0) ? 'text-yellow-400' : 'text-gray-300'}>★</span>
+                  ))}
+                </div>
+                <span className="text-xs text-gray-500">
+                  {ratingSummary.review_count > 0
+                    ? `${ratingSummary.avg_rating?.toFixed(1)} (${ratingSummary.review_count} review${ratingSummary.review_count !== 1 ? 's' : ''})`
+                    : 'No reviews yet'}
+                </span>
+                <span className="text-gray-300">·</span>
+                <Link
+                  to={`/products/${product.product_id}/reviews`}
+                  className="text-xs text-hw-red hover:underline font-medium"
+                >
+                  Customer Reviews
+                </Link>
+              </>
+            ) : (
+              <>
+                <div className="flex text-yellow-400 text-sm">{'★'.repeat(5)}</div>
+                <span className="text-xs text-gray-500">5.0 (Ratings launch in Sprint 4)</span>
+                <span className="text-gray-300">·</span>
+                <Link
+                  to={`/products/${product.product_id}/reviews`}
+                  className="text-xs text-hw-red hover:underline font-medium"
+                >
+                  Customer Reviews
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Price & Stock */}
@@ -383,6 +430,14 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Sprint 4: Reviews section (12.2) ── */}
+      {isActive('12.2') && (
+        <div className="card p-6">
+          <h2 className="text-base font-bold text-hw-dark mb-4">Customer Reviews</h2>
+          <ProductReviewsBlock productId={product.product_id} />
+        </div>
+      )}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from './AuthContext'
 
@@ -8,20 +8,21 @@ export default function LoginPage() {
   const location = useLocation()
   const { role } = useAuth()
 
-  // If already logged in, redirect immediately
-  if (role === 'admin') {
-    navigate('/admin/products', { replace: true })
-    return null
-  } else if (role === 'buyer') {
-    const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? '/'
-    navigate(from, { replace: true })
-    return null
-  }
-
+  // All hooks must be declared before any conditional return.
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+
+  // If already logged in, redirect via <Navigate> (not navigate() during render).
+  // This is safe because <Navigate> is a JSX element, not a side-effect.
+  if (role === 'admin') {
+    return <Navigate to="/admin/products" replace />
+  }
+  if (role === 'buyer') {
+    const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? '/'
+    return <Navigate to={from} replace />
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -39,7 +40,7 @@ export default function LoginPage() {
       return
     }
 
-    // Fetch profile to determine role
+    // Fetch profile to determine role for immediate redirect
     const userId = data.user?.id
     if (userId) {
       const { data: profileData, error: profileError } = await supabase

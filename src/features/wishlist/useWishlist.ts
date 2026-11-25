@@ -18,7 +18,7 @@ export function useWishlist(productId: string): UseWishlistResult {
   const [loading, setLoading] = useState(false)
 
   const checkWishlisted = useCallback(async () => {
-    if (!user) {
+    if (!user || !productId) {
       setIsWishlisted(false)
       return
     }
@@ -62,6 +62,7 @@ export function useWishlist(productId: string): UseWishlistResult {
       window.location.href = '/login'
       return
     }
+    if (!productId) return
 
     setLoading(true)
     try {
