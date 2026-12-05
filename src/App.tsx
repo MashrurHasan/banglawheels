@@ -37,6 +37,7 @@ import AdminMetricsPage     from './features/admin-metrics/AdminMetricsPage'
 
 import ComingSoonPage from './components/ComingSoonPage'
 import NotFoundPage   from './components/NotFoundPage'
+import ChatWidget     from './features/chatbot/ChatWidget'
 
 function SprintRoute({
   id,
@@ -263,6 +264,7 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
+        <ChatWidget />
       </BrowserRouter>
     </AuthProvider>
   )
