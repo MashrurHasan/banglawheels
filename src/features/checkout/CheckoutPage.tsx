@@ -6,6 +6,11 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
+import {
+  getPaymentStrategies,
+  getStrategy,
+  DEFAULT_STRATEGY_ID,
+} from './payment/paymentStrategies'
 
 interface CartItemRow {
   cart_item_id: string
@@ -34,6 +39,7 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState('')
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [notes, setNotes] = useState('')
+  const [selectedId, setSelectedId] = useState(DEFAULT_STRATEGY_ID)
 
   useEffect(() => {
     if (profile) {
@@ -171,15 +177,22 @@ export default function CheckoutPage() {
           deducted.push({ product_id: item.product_id, qty: item.quantity })
         }
 
-        // 3. Insert order (Cash on Delivery, exact status 'Pending')
+        // 3. Process payment strategy & insert order
+        const formattedAddress = `${fullName ? fullName.trim() + ' - ' : ''}${deliveryAddress.trim()} (Phone: ${phone.trim()})${notes.trim() ? ' [Notes: ' + notes.trim() + ']' : ''}`
+        const result = await getStrategy(selectedId).pay({
+          userId: user.id,
+          totalAmount: subtotal,
+          deliveryAddress: formattedAddress,
+        })
+
         const { data: order, error: orderErr } = await supabase
           .from('orders')
           .insert({
             user_id: user.id,
-            delivery_address: `${fullName ? fullName.trim() + ' - ' : ''}${deliveryAddress.trim()} (Phone: ${phone.trim()})${notes.trim() ? ' [Notes: ' + notes.trim() + ']' : ''}`,
+            delivery_address: formattedAddress,
             total_amount: subtotal,
-            payment_method: 'COD',
-            order_status: 'Pending',
+            payment_method: result.paymentMethod,
+            order_status: result.orderStatus,
           })
           .select('order_id, total_amount, delivery_address, order_date')
           .single()
@@ -352,25 +365,31 @@ export default function CheckoutPage() {
               <span>💵</span> 2. Payment Method
             </h2>
 
-            <div className="flex items-center gap-3 p-3 bg-white rounded-lg border border-amber-300">
-              <input
-                type="radio"
-                id="cod"
-                name="payment_method"
-                checked
-                readOnly
-                className="w-4 h-4 text-hw-red focus:ring-hw-red"
-              />
-              <label htmlFor="cod" className="flex-1">
-                <span className="font-bold text-sm block text-hw-dark">
-                  Cash on Delivery (COD)
-                </span>
-                <span className="text-xs text-gray-500">
-                  Strictly COD: pay cash directly to the delivery agent when receiving your Hot Wheels cars.
-                </span>
-              </label>
-              <span className="text-xl">🤝</span>
-            </div>
+            {getPaymentStrategies().map((strategy) => (
+              <div
+                key={strategy.id}
+                className="flex items-center gap-3 p-3 bg-white rounded-lg border border-amber-300"
+              >
+                <input
+                  type="radio"
+                  id={`payment-${strategy.id}`}
+                  name="payment_method"
+                  value={strategy.id}
+                  checked={selectedId === strategy.id}
+                  onChange={() => setSelectedId(strategy.id)}
+                  className="w-4 h-4 text-hw-red focus:ring-hw-red"
+                />
+                <label htmlFor={`payment-${strategy.id}`} className="flex-1 cursor-pointer">
+                  <span className="font-bold text-sm block text-hw-dark">
+                    {strategy.label}
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    {strategy.description}
+                  </span>
+                </label>
+                <span className="text-xl">🤝</span>
+              </div>
+            ))}
           </div>
         </div>
 
