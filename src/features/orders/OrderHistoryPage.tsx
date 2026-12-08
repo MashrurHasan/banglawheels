@@ -26,7 +26,8 @@ interface BuyerOrder {
   order_date: string
   delivery_address: string
   total_amount: number
-  payment_method: 'COD'
+  payment_method: 'COD' | 'SSLCOMMERZ'
+  paid_at: string | null
   order_status: OrderStatus
   order_items?: OrderItem[]
 }
@@ -68,7 +69,7 @@ export default function OrderHistoryPage() {
       const { data, error: err } = await supabase
         .from('orders')
         .select(`
-          order_id, order_date, delivery_address, total_amount, payment_method, order_status,
+          order_id, order_date, delivery_address, total_amount, payment_method, order_status, paid_at,
           order_items(
             order_item_id, product_id, quantity, unit_price,
             product:products(
@@ -143,6 +144,7 @@ export default function OrderHistoryPage() {
       <div className="space-y-6">
         {orders.map((order) => {
           const currentStep = getStepIndex(order.order_status)
+          const isOnline = order.payment_method !== 'COD'
 
           return (
             <div key={order.order_id} className="card p-6 space-y-6">
@@ -164,21 +166,22 @@ export default function OrderHistoryPage() {
 
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <span className="text-xs text-gray-400 block">TOTAL (COD)</span>
+                    <span className="text-xs text-gray-400 block">
+                      TOTAL ({isOnline ? 'ONLINE' : 'COD'})
+                    </span>
                     <span className="text-xl font-extrabold text-hw-red">
                       ৳{Number(order.total_amount).toFixed(2)}
                     </span>
                   </div>
                   <span
-                    className={`text-xs font-bold px-3 py-1 rounded-full ${
-                      order.order_status === 'Paid'
+                    className={`text-xs font-bold px-3 py-1 rounded-full ${order.order_status === 'Paid'
                         ? 'bg-green-100 text-green-800'
                         : order.order_status === 'Delivered'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : order.order_status === 'Shipped'
-                        ? 'bg-blue-100 text-blue-800'
-                        : 'bg-yellow-100 text-yellow-800'
-                    }`}
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : order.order_status === 'Shipped'
+                            ? 'bg-blue-100 text-blue-800'
+                            : 'bg-yellow-100 text-yellow-800'
+                      }`}
                   >
                     ● {order.order_status}
                   </span>
@@ -199,21 +202,19 @@ export default function OrderHistoryPage() {
                     return (
                       <div
                         key={step.key}
-                        className={`flex flex-col p-3 rounded-xl border text-xs transition-all ${
-                          isCurrent
+                        className={`flex flex-col p-3 rounded-xl border text-xs transition-all ${isCurrent
                             ? 'border-hw-red bg-red-50/40 shadow-sm'
                             : isPassed
-                            ? 'border-green-300 bg-green-50/30'
-                            : 'border-gray-200 bg-gray-50/50 opacity-60'
-                        }`}
+                              ? 'border-green-300 bg-green-50/30'
+                              : 'border-gray-200 bg-gray-50/50 opacity-60'
+                          }`}
                       >
                         <div className="flex items-center justify-between mb-1.5">
                           <span
-                            className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
-                              isPassed
+                            className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${isPassed
                                 ? 'bg-green-600 text-white'
                                 : 'bg-gray-300 text-gray-600'
-                            }`}
+                              }`}
                           >
                             {isPassed ? '✓' : idx + 1}
                           </span>
@@ -225,18 +226,17 @@ export default function OrderHistoryPage() {
                         </div>
 
                         <span
-                          className={`font-bold ${
-                            isCurrent
+                          className={`font-bold ${isCurrent
                               ? 'text-hw-red'
                               : isPassed
-                              ? 'text-gray-900'
-                              : 'text-gray-500'
-                          }`}
+                                ? 'text-gray-900'
+                                : 'text-gray-500'
+                            }`}
                         >
-                          {step.label}
+                          {step.key === 'Paid' && isOnline ? 'Completed' : step.label}
                         </span>
                         <span className="text-[11px] text-gray-500 mt-0.5 leading-snug">
-                          {step.desc}
+                          {step.key === 'Paid' && isOnline ? 'Paid online' : step.desc}
                         </span>
                       </div>
                     )
@@ -307,7 +307,12 @@ export default function OrderHistoryPage() {
                 </div>
                 <div className="flex-shrink-0">
                   <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">
-                    Payment: COD
+                    Payment:{' '}
+                    {!isOnline
+                      ? 'COD'
+                      : order.paid_at
+                        ? 'Paid Online ✓'
+                        : 'Online – awaiting payment'}
                   </span>
                 </div>
               </div>

@@ -251,7 +251,16 @@ export default function CheckoutPage() {
           })
           .eq('id', user.id)
       }
-
+      // 7a. Online methods: send the customer to the payment gateway
+      const strategy = getStrategy(selectedId)
+      if (strategy.startOnlinePayment) {
+        try {
+          window.location.href = await strategy.startOnlinePayment(order.order_id)
+        } catch {
+          navigate('/orders?payment=failed', { replace: true })
+        }
+        return
+      }
       // 7. Navigate to Order Success Page
       navigate('/checkout/success', {
         replace: true,
@@ -284,7 +293,7 @@ export default function CheckoutPage() {
           ← Back to Cart
         </Link>
         <span className="text-gray-300">/</span>
-        <h1 className="text-2xl font-bold text-hw-dark">Cash on Delivery Checkout</h1>
+        <h1 className="text-2xl font-bold text-hw-dark">Checkout</h1>
       </div>
 
       {error && (
@@ -428,7 +437,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between text-gray-600">
                 <span>Payment</span>
-                <span className="font-semibold">Cash on Delivery</span>
+                <span className="font-semibold">{getStrategy(selectedId).label}</span>
               </div>
             </div>
 
@@ -444,11 +453,17 @@ export default function CheckoutPage() {
               disabled={submitting}
               className="btn-primary w-full py-3 text-center text-sm font-bold block disabled:opacity-50"
             >
-              {submitting ? 'Placing Order...' : 'Confirm & Place COD Order'}
+              {submitting
+                ? 'Placing Order...'
+                : selectedId === 'cod'
+                  ? 'Confirm & Place COD Order'
+                  : 'Place Order & Pay Online'}
             </button>
 
             <p className="text-[11px] text-gray-400 text-center">
-              By confirming, you agree to receive the order and pay cash upon delivery.
+              {selectedId === 'cod'
+                ? 'By confirming, you agree to receive the order and pay cash upon delivery.'
+                : 'You will be redirected to the secure payment page (test mode).'}
             </p>
           </div>
         </div>
