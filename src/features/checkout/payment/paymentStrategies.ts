@@ -1,10 +1,8 @@
 import type { PaymentStrategy } from './PaymentStrategy'
 import { CodPayment } from './CodPayment'
+import { SslcommerzPayment } from './SslcommerzPayment'
 
-// Registry of available payment methods.
-// To add a new payment method: create a class that implements
-// PaymentStrategy, then add one instance to this list. Nothing else changes.
-const strategies: PaymentStrategy[] = [new CodPayment()]
+const strategies: PaymentStrategy[] = [new CodPayment(), new SslcommerzPayment()]
 
 export const DEFAULT_STRATEGY_ID = 'cod'
 
@@ -13,9 +11,5 @@ export function getPaymentStrategies(): PaymentStrategy[] {
 }
 
 export function getStrategy(id: string): PaymentStrategy {
-    const found = strategies.find((s) => s.id === id)
-    if (!found) {
-        throw new Error(`Unknown payment method: ${id}`)
-    }
-    return found
+    return strategies.find((s) => s.id === id) ?? strategies[0]
 }

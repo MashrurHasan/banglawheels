@@ -9,10 +9,12 @@ export interface PaymentResult {
     orderStatus: string
 }
 
-// The Strategy interface: every payment method must follow this shape.
 export interface PaymentStrategy {
     id: string
     label: string
     description: string
+    /** Runs before the order row is created. */
     pay(order: PaymentOrderInput): Promise<PaymentResult>
+    /** Optional: online methods return a gateway URL once the order exists. */
+    startOnlinePayment?(orderId: string): Promise<string>
 }
