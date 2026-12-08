@@ -1,28 +1,28 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { SPRINT_LEVEL, isActive } from '../config/sprints'
+import { isActive } from '../config/sprints'
 import { useAuth } from '../features/auth/AuthContext'
 import { useUnreadCount } from '../features/notifications/useUnreadCount'
 
 /** Nav items with their gating deliverable ID */
 const NAV_ITEMS = [
-  { label: 'Shop',          to: '/products',       id: '2.1' },
-  { label: 'Search',        to: '/search',         id: '2.2' },
-  { label: 'Cart',          to: '/cart',           id: '4.1' },
-  { label: 'Wishlist',      to: '/wishlist',       id: '8.1' },
-  { label: 'Collections',   to: '/collections',    id: '10.1' },
-  { label: 'Discover',      to: '/discover',       id: '11.1' },
-  { label: 'Notifications', to: '/notifications',  id: '9.3' },
-  { label: 'My Orders',     to: '/orders',         id: '7.1' },
+  { label: 'Shop', to: '/products', id: '2.1' },
+  { label: 'Search', to: '/search', id: '2.2' },
+  { label: 'Cart', to: '/cart', id: '4.1' },
+  { label: 'Wishlist', to: '/wishlist', id: '8.1' },
+  { label: 'Collections', to: '/collections', id: '10.1' },
+  { label: 'Discover', to: '/discover', id: '11.1' },
+  { label: 'Notifications', to: '/notifications', id: '9.3' },
+  { label: 'My Orders', to: '/orders', id: '7.1' },
 ]
 
 const ADMIN_NAV_ITEMS = [
-  { label: 'Categories',   to: '/admin/categories', id: '3.1' },
-  { label: 'Products',     to: '/admin/products',   id: '3.2' },
-  { label: 'Inventory',    to: '/admin/inventory',  id: '3.3' },
-  { label: 'Orders',       to: '/admin/orders',     id: '6.1' },
-  { label: 'Reviews',      to: '/admin/reviews',    id: '13.1' },
-  { label: 'Metrics',      to: '/admin/metrics',    id: '13.2' },
+  { label: 'Categories', to: '/admin/categories', id: '3.1' },
+  { label: 'Products', to: '/admin/products', id: '3.2' },
+  { label: 'Inventory', to: '/admin/inventory', id: '3.3' },
+  { label: 'Orders', to: '/admin/orders', id: '6.1' },
+  { label: 'Reviews', to: '/admin/reviews', id: '13.1' },
+  { label: 'Metrics', to: '/admin/metrics', id: '13.2' },
 ]
 
 export default function Navbar() {
@@ -68,10 +68,9 @@ export default function Navbar() {
               key={item.to}
               to={item.to}
               className={({ isActive: a }) =>
-                `px-3 py-1.5 rounded-md transition-colors ${
-                  a
-                    ? 'bg-hw-red text-white'
-                    : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                `px-3 py-1.5 rounded-md transition-colors ${a
+                  ? 'bg-hw-red text-white'
+                  : 'text-gray-300 hover:bg-gray-700 hover:text-white'
                 }`
               }
             >
@@ -197,10 +196,9 @@ export default function Navbar() {
                 to={item.to}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive: a }) =>
-                  `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    a
-                      ? 'bg-hw-red text-white'
-                      : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                  `px-3 py-2 rounded-md text-sm font-medium transition-colors ${a
+                    ? 'bg-hw-red text-white'
+                    : 'text-gray-300 hover:bg-gray-800 hover:text-white'
                   }`
                 }
               >
@@ -277,12 +275,7 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Sprint level indicator (dev only – remove in production) */}
-      {import.meta.env.DEV && (
-        <div className="bg-hw-yellow text-hw-dark text-xs text-center py-0.5 font-semibold">
-          Sprint {SPRINT_LEVEL} demo mode active
-        </div>
-      )}
+
     </header>
   )
 }
